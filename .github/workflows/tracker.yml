@@ -1,0 +1,30 @@
+name: Insel Monarchie Tracker
+
+on:
+  schedule:
+    # Führt das Skript alle 2 Stunden aus (0:00, 2:00, 4:00 UTC etc.)
+    - cron: '0 */2 * * *'
+  workflow_dispatch: # Ermöglicht das manuelle Starten per Klick zum Testen
+
+jobs:
+  run-tracker:
+    runs-runs-on: ubuntu-latest
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v3
+
+      - name: Python einrichten
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Abhängigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4 gspread google-auth
+
+      - name: Tracker Skript ausführen
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+        run: python tracker.py
